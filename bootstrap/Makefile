@@ -13,6 +13,7 @@ CFLAGS += -I ../avl_c $(color_flags)
 STUBS1 != 	grep '^NTS(' nts.i | sed 's/NTS(\([a-zA-Z_][a-zA-Z0-9_]*\)[^)]*)/\1/'
 STUBS = $(STUBS1)
 STUBS_SRC = $(STUBS:S/^/stub_/:=.c)
+
 toclean += $(STUBS_SRC) $(STUBS_SRC:.c=.o)
 
 targets = m2c m2c1 m2c2
@@ -28,6 +29,7 @@ m2c2_objs = m2s.o m2p.o symtab.o tree.o global.o \
 	ts_CHARLIT.o ts_IDENT.o ts_INTEGER.o ts_MOD_IDENT.o \
 	ts_NONTERMINAL.o ts_REAL.o ts_STRING.o ts_SYMBOL.o
 toclean += $(m2c2_objs)
+
 m2c2_deps = libstubs.a
 m2c2_ldflags = -L ../avl_c -L .
 m2c2_libs = -lavl -lstubs
@@ -35,8 +37,18 @@ toclean += m2s.c m2p.c m2c1.c y.tab.h libstubs.a
 
 all: $(targets)
 	@echo Last Compilation made on `LANG=C date` | tee all >&2
-.depend: $(STUBS_SRC) $(m2c_objs:.o=.c) $(m2c1_objs:.o=.c) $(m2c2_objs:.o=.c)
-	$(CC) $(CFLAGS) -M $> >.depend
+
+OBJS=$(STUBS_SRC:.c=.o) $(m2c_objs) $(m2c1_objs) $(m2c2_objs)
+
+.depend_deps = \
+		$(STUBS_SRC) \
+		$(m2c_objs:.o=.c) \
+		$(m2c1_objs:.o=.c) \
+		$(m2c2_objs:.o=.c)
+.depend:
+	$(CC) $(CFLAGS) -MM $(.depend_deps) >.depend
+
+$(OBJS): .depend
 
 .include "../default.mk"
 
