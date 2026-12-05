@@ -36,7 +36,7 @@ m2c2_libs = -lavl -lstubs
 toclean += m2s.c m2p.c m2c1.c y.tab.h libstubs.a
 
 all: $(targets)
-	@echo Last Compilation made on `LANG=C date` | tee all >&2
+	@echo Last build executed on `LANG=C date` | tee all >&2
 
 OBJS=$(STUBS_SRC:.c=.o) $(m2c_objs) $(m2c1_objs) $(m2c2_objs)
 

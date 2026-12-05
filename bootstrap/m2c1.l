@@ -17,15 +17,32 @@ int lvl = 0; /* nesting level of comment */
 
 %}
 
+
+
 %%
 
-"(*"    { lvl++; fputs("  ", stdout); }
-"*)"    { if (lvl > 0) { lvl--; fputs("  ", stdout); }}
-\"[^"\n]*\" |
-\'[^'\n]*\' |
-\n      ECHO;
-.       { if (lvl) fputs(" ", stdout); else ECHO; }
-
+"(*"         { lvl++;
+               fputs("  ", stdout);
+             }
+"(*"         { lvl++; fputs("  ", stdout); }
+"*)"         { if (lvl > 0) {
+                   lvl--;
+                   fputs("  ", stdout);
+               } else {
+                   BEGIN INITIAL;
+               }
+             }
+\'[^\'\n]*\' |
+\"[^\"\n]*\" { if (lvl > 0) {
+                   fprintf(stdout, "%*.s", yyleng, "");
+               }
+               else ECHO;
+             }
+\n           ECHO;
+.            {
+               if (lvl) fputs(" ", stdout);
+               else ECHO;
+             }
 %%
 
 int main(int argc, char **argv)
